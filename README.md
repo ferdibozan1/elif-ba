@@ -1,4 +1,4 @@
-# Elif-Ba | GitHub Pages paketi
+# Elif-Ba 1.2.1 | GitHub Pages paketi
 
 Bu paket, mevcut Elif-Ba uygulamasının ders yapısını ve kullanıcı ilerlemesini korur. Üç ana ekleme içerir: yerel MP3 harf sesleri, Ateş/Yıldız bilgi baloncukları ve 700 mesajlık Bayram/Kandil arşivi.
 
@@ -91,3 +91,17 @@ Uygulamanın mevcut kullanıcı/ilerleme verisi `localStorage` anahtarı `kq` al
 - Bu pakette 28 MP3'ün ses verisi bulunmaz; kayıtların doğru mahreçle bir öğretici tarafından hazırlanması gerekir.
 - Google Translate'in mevcut çevrimiçi TTS yedeği resmi/garantili bir geliştirici API'si değildir; kelime/sure TTS'si servis değişikliklerinden etkilenebilir. Tekil harflerin bu servise düşmesi engellenmiştir.
 - Web bildirimlerinin tarayıcı kapalıyken gönderilmesi için ayrıca Web Push sunucusu gerekir; statik GitHub Pages tek başına arka planda bildirim planlayamaz.
+
+
+## 6. Ana sayfaya dönüş ve gezinme (1.2.1)
+
+- Üstteki Elif-Ba logosu artık klavye ve dokunmatik erişimine uygun bir ana sayfa düğmesidir.
+- Logo, hangi bölüm veya alt ekranda olursanız olun kullanıcıyı `Temel` ana ekranına döndürür.
+- Bayram/Kandil mesajları ekranındaki `Ana Sayfa` düğmesi de aynı merkezi `goMain()` yönlendirmesini kullanır.
+- Dönüş sırasında açık ses oynatımı durdurulur, mesaj arşivi arama/sayfa durumu sıfırlanır ve kullanıcının ilerleme kaydı korunur.
+
+## 7. QA notları
+
+Bu sürümde otomatik tarayıcı testiyle oturum açma, Bayram/Kandil bölümüne giriş, yedi alt kategori arasında geçiş, Ana Sayfa dönüşü, logo dönüşü, mesaj arama ve sayfalama akışları kontrol edilmiştir. Gerçek harf MP3 dosyaları pakette bulunmadığından ses dosyalarının gerçek oynatma testi yapılamaz; 28 MP3 dosyası hâlâ kullanıcı tarafından `audio/harfler/` klasörüne eklenmelidir.
+
+- 1.2.1 QA sırasında ders yolundaki dekoratif yatay kaydırma dar ekranlarda yatay taşmaya neden oluyordu; mobil/tablet ekranları için kaydırma mesafesi ölçeklendi.

@@ -104,6 +104,10 @@ input{width:100%;font:inherit;font-weight:700;padding:14px;border-radius:14px;bo
 .nv{display:flex;gap:10px}.nv .btn{margin-top:8px}
 .hd{border-left:6px solid var(--pr);animation:sl .4s}.hd .bg{display:inline-block;background:var(--pr);color:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:.8rem;margin-top:6px}.hd.m{border-color:var(--ac)}.hd.m .bg{background:var(--ac)}.hd.t{border-color:#3b82f6}.hd.t .bg{background:#3b82f6}
 #brand{max-width:520px;margin:0 auto;padding:12px 16px 0;position:relative;z-index:2}.bw{display:flex;align-items:center;gap:12px}
+.brand-home{display:block;width:100%;padding:0;border:0;border-radius:14px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.brand-home:hover .bn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.brand-home:focus-visible{outline:3px solid var(--ac);outline-offset:4px}
+.brand-home:active{transform:scale(.99)}
 .bn{font-size:1.7rem;font-weight:800;letter-spacing:1px;background:linear-gradient(90deg,var(--pr),var(--ac),var(--pr));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shm 4s linear infinite}
 .bs{font-size:.95rem;color:var(--mut);line-height:1.2;direction:ltr}
 .st2{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}.sh{animation:swp 4.5s ease-in-out infinite}
@@ -503,7 +507,10 @@ function home(){
   h+=`<div class="card pop"><h2>${all?'Bu bölümü tamamladın! 🎉':started?'Tekrar hoş geldin, '+P.cur+'! 👋':'Hadi başlayalım, '+P.cur+'!'}</h2>`+(all?`<button class="btn" id="fin">Tebriği gör</button>`:`<p class="mut">${started?'Kaldığın yer: ':'İlk dersin: '}<b>${cur.t}</b></p><button class="btn" id="cont">${started?'Kaldığım yerden devam et':'Başlayalım'}</button>`)+`<div class="bar" style="margin-top:14px"><i style="width:${dn/ls.length*100}%"></i></div><p class="mut" style="font-size:.85rem">${dn}/${ls.length} ders tamamlandı</p></div>`;
   let last='',k=0;
   ls.forEach(l=>{if(l.u!==last){last=l.u;h+=`<div class="unit">${l.u}<span>Sırayla ilerle</span></div>`;k=0}
-    const d=u.done[l.id],lock=cur&&l.id>cur.id,off=[0,38,62,38,0,-38,-62,-38][k++%8];
+    const d=u.done[l.id],lock=cur&&l.id>cur.id,baseOff=[0,38,62,38,0,-38,-62,-38][k++%8];
+    // Dar ekranlarda basamaklı ders yolu ekran dışına taşmasın; masaüstü görünümü korunur.
+    const offsetScale=window.innerWidth<420?.15:window.innerWidth<900?.35:1;
+    const off=Math.round(baseOff*offsetScale);
     h+=`<div class="path" style="transform:translateX(${off}px)"><button class="node ${d?'done':lock?'lock':l===cur?'now':''}" data-i="${l.id}" id="n${l.id}">${l===cur?'<span class="tag">BAŞLA</span>':''}<span class="ar" style="line-height:1">${lock?'🔒':l.ic}</span><small>${l.t}${d?' '+'★'.repeat(d):''}</small></button></div>`});
   h+=`<div class="path"><button class="node ${all?'done':'lock'}" id="fn"><span>${tab=='m'?'🎓':tab=='t'?'🏅':'🕌'}</span><small>Tebrikler</small></button></div>`}
   else h+='<div id="rd"></div>';
@@ -518,6 +525,24 @@ function home(){
   if($('#cont'))$('#cont').onclick=()=>start(cur);
   if($('#fin'))$('#fin').onclick=()=>celeb(tab);$('#fn').onclick=()=>all&&celeb(tab);
   popup();if(cur&&started)setTimeout(()=>$('#n'+cur.id).scrollIntoView({block:'center',behavior:'smooth'}),150);
+}
+
+// Ana sayfaya kesin dönüş: aktif kategori/alt ekran ne olursa olsun Temel ana ekranını açar.
+function goMain(){
+  if(typeof wt!=='undefined'&&wt){clearTimeout(wt);wt=null;}
+  if(!P.cur||!P.users[P.cur]){P.cur=null;login();return;}
+  try{
+    ttsGeneration++;
+    stopOnlineArabicAudio();
+    if(activeLetterAudio){activeLetterAudio.pause();activeLetterAudio.currentTime=0;activeLetterAudio=null;}
+  }catch(e){}
+  if(typeof S!=='undefined')S=null;
+  U().tab='m';
+  if(typeof BK_ACTIVE!=='undefined')BK_ACTIVE='ramazan-bayrami';
+  if(typeof BK_PAGE!=='undefined')BK_PAGE=0;
+  if(typeof BK_SEARCH!=='undefined')BK_SEARCH='';
+  sv();
+  home();
 }
 let S;
 function start(l){S={l,i:0,qi:0,ok:0,cb:0,q:null};const nu=LES.find(x=>x.u===l.u&&x.tr==l.tr)===l;
@@ -674,7 +699,7 @@ const bkEsc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&
 function bayramKandil(){
   const data=window.BAYRAM_KANDIL_MESSAGES||{};
   const category=data[BK_ACTIVE]||data[BK_ORDER[0]];
-  if(!category){R('<div class="card"><h2>Mesaj arşivi yüklenemedi</h2><p class="mut">data/bayram-kandil-mesajlari.js dosyasını kontrol edin.</p></div><button class="btn" id="bkHome">Anasayfa</button>');$('#bkHome').onclick=home;return;}
+  if(!category){R('<div class="card"><h2>Mesaj arşivi yüklenemedi</h2><p class="mut">data/bayram-kandil-mesajlari.js dosyasını kontrol edin.</p></div><button class="btn" id="bkHome">Ana Sayfa</button>');$('#bkHome').onclick=goMain;return;}
   const all=category.messages||[];
   const filtered=BK_SEARCH.trim()?all.filter(x=>x.toLocaleLowerCase('tr').includes(BK_SEARCH.trim().toLocaleLowerCase('tr'))):all;
   const pageSize=10,totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));
@@ -682,7 +707,7 @@ function bayramKandil(){
   const start=BK_PAGE*pageSize,visible=filtered.slice(start,start+pageSize);
   const tabs=BK_ORDER.map(key=>{const d=data[key];return `<button type="button" class="bk-cat ${key===BK_ACTIVE?'on':''}" data-bk="${key}">${bkEsc(d.emoji)} ${bkEsc(d.title)}<span class="bk-count">${(d.messages||[]).length}</span></button>`}).join('');
   const cards=visible.map((message,index)=>`<article class="bk-message"><div class="top"><b>${start+index+1}. Mesaj</b><span class="mut" style="font-size:.75rem">${bkEsc(category.title)}</span></div><div class="bk-message-text">${bkEsc(message)}</div><div class="bk-message-actions"><button type="button" class="bk-action" data-copy="${index}">📋 Kopyala</button><button type="button" class="bk-action whatsapp" data-share="${index}">🟢 WhatsApp'ta Paylaş</button></div></article>`).join('');
-  R(`<div class="top"><button class="chip" id="bkHome">◀ Anasayfa</button><span class="chip">💌 Mesaj Arşivi</span></div>
+  R(`<div class="top"><button class="chip" id="bkHome">⌂ Ana Sayfa</button><span class="chip">💌 Mesaj Arşivi</span></div>
     <div class="card bk-intro"><h2>${bkEsc(category.emoji)} ${bkEsc(category.title)}</h2><p class="mut">${bkEsc(category.description)}</p><p><b>${all.length}</b> hazır mesaj · <b>7 kategori</b> · <b>700 toplam mesaj</b></p></div>
     <h2>Alt kategoriler</h2><div class="bk-cat-grid">${tabs}</div>
     <input class="bk-search" id="bkSearch" type="search" placeholder="Bu kategoride mesaj ara…" value="${bkEsc(BK_SEARCH)}" aria-label="Mesajlarda ara">
@@ -690,7 +715,7 @@ function bayramKandil(){
     ${cards||'<div class="card"><p>Aramana uygun mesaj bulunamadı.</p></div>'}
     <div class="bk-pager"><button type="button" class="btn s" id="bkPrev" ${BK_PAGE===0?'disabled':''}>◀ Önceki</button><span class="bk-page-label">${BK_PAGE+1} / ${totalPages}</span><button type="button" class="btn s" id="bkNext" ${BK_PAGE>=totalPages-1?'disabled':''}>Sonraki ▶</button></div>
     <p class="bk-note">Mesajlar özgün tebrik ve dua metinleridir. Ayet ve hadislerden esinlenen ifadeler doğrudan hadis/ayet alıntısı olarak sunulmaz. Paylaşmadan önce kendi üslubunuza göre düzenleyebilirsiniz.</p>`);
-  $('#bkHome').onclick=home;
+  $('#bkHome').onclick=goMain;
   document.querySelectorAll('[data-bk]').forEach(button=>button.onclick=()=>{BK_ACTIVE=button.dataset.bk;BK_PAGE=0;BK_SEARCH='';bayramKandil();scrollTo(0,0)});
   $('#bkSearch').oninput=event=>{BK_SEARCH=event.target.value;BK_PAGE=0;const pos=event.target.selectionStart;bayramKandil();const field=$('#bkSearch');field.focus();try{field.setSelectionRange(pos,pos)}catch(e){}};
   $('#bkPrev').onclick=()=>{BK_PAGE=Math.max(0,BK_PAGE-1);bayramKandil();scrollTo(0,0)};
@@ -727,9 +752,12 @@ function gmem(l){let it=l.items.filter(x=>x[0].length<=9&&x[1].length<=9);const 
       else{lk=1;snd(0);setTimeout(()=>{document.querySelectorAll('.mc.on').forEach(x=>{x.classList.remove('on','ar');x.textContent='?'});lk=0},800)}}})}
 const UQ={[U1]:n=>`${n}, 28 harfi öğrendin; Kuran’ın alfabesi artık senin!`,[U2]:n=>`Harika gidiyorsun ${n}, harfler seninle konuşuyor!`,[U3]:n=>`${n}, sesleri uzatmayı ve bağlamayı öğrendin, süper!`,[U4]:n=>`${n}, en zor işaretleri de aştın, çok başarılısın!`,[U5]:n=>`Artık kelime okuyorsun ${n}, sabrın meyve veriyor!`,[U6]:n=>`${n}, sure okumak sana çok yakıştı, maşallah!`,[T1]:n=>`${n}, nun kurallarını çözdün; tecvit sana kolay geliyor!`,[T2]:n=>`Uzatmanın ustası oldun ${n}, ne güzel!`,[T3]:n=>`${n}, okuyuşun güzelleşiyor; kalkale ve gunne artık tanıdık!`,[T4]:n=>`Tecvit ustası ${n}! Emeğine sağlık!`,[N1]:n=>`${n}, namaz surelerinde ilk adımı attın, devam!`,[N2]:n=>`Her sure bir adım daha ${n}, namazın daha da güzelleşecek!`,[N3]:n=>`${n}, namaz surelerini tamamladın, Allah kabul etsin!`};
 const LOGO=(s,k='a')=>`<svg class="lg" width="${s}" height="${s}" viewBox="0 0 120 120"><defs><linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d8a0"/><stop offset="1" stop-color="#0d6a47"/></linearGradient><linearGradient id="${k}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e8a825"/></linearGradient><clipPath id="${k}c"><rect x="6" y="6" width="108" height="108" rx="30"/></clipPath><mask id="${k}m"><rect width="120" height="120" fill="#fff"/><circle cx="66" cy="50" r="13" fill="#000"/></mask></defs><rect x="6" y="6" width="108" height="108" rx="30" fill="url(#${k}g)"/><g clip-path="url(#${k}c)"><rect class="sh" x="-40" y="0" width="26" height="120" fill="#fff" opacity=".28" transform="skewX(-20)"/></g><g class="st2"><rect x="30" y="20" width="60" height="60" fill="rgba(255,255,255,.07)" stroke="url(#${k}y)" stroke-width="3"/><rect x="30" y="20" width="60" height="60" fill="none" stroke="url(#${k}y)" stroke-width="3" transform="rotate(45 60 50)"/></g><circle class="cr" cx="58" cy="50" r="15" fill="url(#${k}y)" mask="url(#${k}m)"/><path d="M24 90Q60 76 96 90V101Q60 88 24 101Z" fill="#fff"/><path d="M60 82V97" stroke="#0d6a47" stroke-width="2.5"/></svg>`;
-const brand=()=>{$('#brand').innerHTML=`<div class="bw">${LOGO(48,'h')}<div><div class="bn">Elif-Ba</div><div class="bs ar">ألف باء · Kuran Okuma</div></div></div>`};
+const brand=()=>{
+  $('#brand').innerHTML=`<button type="button" class="brand-home" id="brandHome" aria-label="Elif-Ba ana sayfaya dön" title="Ana sayfaya dön"><div class="bw">${LOGO(48,'h')}<div><div class="bn">Elif-Ba</div><div class="bs ar">ألف باء · Kuran Okuma</div></div></div></button>`;
+  $('#brandHome').addEventListener('click',goMain);
+};
 
-const CFG={privacy:'',email:'',company:'21Gram Digital & Web Agency',ver:'1.2.0'};
+const CFG={privacy:'',email:'',company:'21Gram Digital & Web Agency',ver:'1.2.1'};
 let TM=0;window.__ttsMissing=l=>{if(TM++)return;toast(l=='ar'?'Arapça ses yüklü değil: ⚙️ Ayarlar > Ses bölümünden ses ayarlarını aç':l=='engine'?'Telefonda metin okuma motoru yok':'Türkçe ses yüklü değil')};
 const hap=ok=>{try{const H=cap('Haptics');if(H)H.impact({style:ok?'LIGHT':'MEDIUM'});else if(navigator.vibrate)navigator.vibrate(ok?20:[60,40,60])}catch(e){}};
 const openU=u=>{try{if(window.AndroidBridge){window.AndroidBridge.open(u);return}const B=cap('Browser');B?B.open({url:u}):window.open(u,'_blank','noopener')}catch(e){}};

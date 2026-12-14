@@ -1,5 +1,5 @@
 /* Elif-Ba static GitHub Pages service worker. */
-const CACHE_NAME = 'elifba-static-v1-2-0';
+const CACHE_NAME = 'elifba-static-v1-2-1';
 const APP_SHELL = ['./', './index.html', './data/bayram-kandil-mesajlari.js'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
